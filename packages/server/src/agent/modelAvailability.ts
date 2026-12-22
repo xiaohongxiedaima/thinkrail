@@ -10,7 +10,7 @@ const LISTING_TIMEOUT_MS = 5_000;
 const LISTING_TTL_MS = 60_000;
 const DATE_SUFFIX = /^-(?:\d{8}|\d{4}-\d{2}-\d{2})$/;
 
-const HIDDEN_PROVIDER_IDS: ReadonlySet<string> = new Set(["google-ai-ultra"]);
+const HIDDEN_PROVIDER_IDS: ReadonlySet<string> = new Set<string>();
 
 export function isHiddenProvider(providerId: string): boolean {
 	return HIDDEN_PROVIDER_IDS.has(providerId);

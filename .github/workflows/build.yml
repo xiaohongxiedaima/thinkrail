@@ -1,0 +1,57 @@
+name: Build
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build ${{ matrix.target }}
+    timeout-minutes: 60
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            target: bun-darwin-arm64
+          - os: windows-latest
+            target: bun-windows-x64
+          - os: ubuntu-24.04
+            target: bun-linux-x64
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+          no-cache: ${{ runner.os == 'Windows' }}
+      - name: Install desktop runtime packages
+        if: runner.os == 'Linux'
+        uses: ./.github/actions/apt-packages
+        with:
+          set: desktop
+      - run: bun install --frozen-lockfile
+      - id: build
+        uses: ./.github/actions/build-binary
+        with:
+          version: 0.0.0-custom.${{ github.run_number }}
+          channel: stable
+          target: ${{ matrix.target }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: thinkrail-${{ matrix.target }}
+          path: |
+            ${{ steps.build.outputs.artifact-path }}
+            ${{ steps.build.outputs.desktop-artifact-path }}
+          retention-days: 30
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            ${{ steps.build.outputs.artifact-path }}
+            ${{ steps.build.outputs.desktop-artifact-path }}

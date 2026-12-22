@@ -15,7 +15,8 @@ inputs:
     required: true
   posthog-project-key:
     description: "Public PostHog project key baked into release analytics; never committed"
-    required: true
+    required: false
+    default: ""
   posthog-cli-api-key:
     description: "Optional PostHog personal API key (error tracking write) that uploads web and desktop-runtime source maps"
     required: false
@@ -68,7 +69,7 @@ runs:
           *) echo "::error::unsupported release channel $CHANNEL"; exit 1 ;;
         esac
         case "$POSTHOG_PROJECT_KEY" in
-          phc_?*) ;;
+          ""|phc_?*) ;;
           *) echo "::error::posthog-project-key must be a phc_ project key"; exit 1 ;;
         esac
         commit=$(git rev-parse --short HEAD)
