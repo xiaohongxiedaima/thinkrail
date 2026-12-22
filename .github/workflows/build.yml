@@ -19,22 +19,11 @@ jobs:
         include:
           - os: macos-15
             target: bun-darwin-arm64
-          # Temporarily disabled:
-          # - os: windows-latest
-          #   target: bun-windows-x64
-          # - os: ubuntu-24.04
-          #   target: bun-linux-x64
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: package.json
-          no-cache: ${{ runner.os == 'Windows' }}
-      - name: Install desktop runtime packages
-        if: runner.os == 'Linux'
-        uses: ./.github/actions/apt-packages
-        with:
-          set: desktop
       - run: bun install --frozen-lockfile
       - id: build
         uses: ./.github/actions/build-binary
